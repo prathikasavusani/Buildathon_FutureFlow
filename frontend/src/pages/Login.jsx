@@ -18,6 +18,8 @@ function Login({ setAuth, setRole }) {
       localStorage.setItem('token', data.token);
       localStorage.setItem('userId', data.userId);
       localStorage.setItem('role', data.role);
+      localStorage.setItem('userName', data.name);
+      
       setAuth(true);
       setRole(data.role);
       navigate('/dashboard');

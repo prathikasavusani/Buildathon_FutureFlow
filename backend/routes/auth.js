@@ -9,6 +9,8 @@ router.post('/signup', async (req, res) => {
   try {
     const { name, email, password, confirmPassword, role } = req.body;
     
+    console.log('Signup attempt:', { name, email, role });
+    
     if (!name || !email || !password || !confirmPassword) {
       return res.status(400).json({ message: 'All fields are required' });
     }
@@ -27,12 +29,19 @@ router.post('/signup', async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = new User({ email, password: hashedPassword, role: role || 'student' });
+    const user = new User({ name, email, password: hashedPassword, role: role || 'student' });
     await user.save();
 
     const token = jwt.sign({ userId: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
-    res.status(201).json({ token, userId: user._id, role: user.role, name });
+    res.status(201).json({ 
+      token, 
+      userId: user._id, 
+      role: user.role, 
+      name: user.name,
+      email: user.email 
+    });
   } catch (error) {
+    console.error('Signup error:', error);
     res.status(500).json({ message: error.message });
   }
 });
@@ -40,6 +49,8 @@ router.post('/signup', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+    
+    console.log('Login attempt:', { email });
     
     const user = await User.findOne({ email });
     if (!user) {
@@ -52,8 +63,15 @@ router.post('/login', async (req, res) => {
     }
 
     const token = jwt.sign({ userId: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
-    res.json({ token, userId: user._id, role: user.role });
+    res.json({ 
+      token, 
+      userId: user._id, 
+      role: user.role,
+      name: user.name,
+      email: user.email
+    });
   } catch (error) {
+    console.error('Login error:', error);
     res.status(500).json({ message: error.message });
   }
 });

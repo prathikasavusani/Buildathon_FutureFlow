@@ -1,68 +1,98 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { Link, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 
-function Sidebar({ darkMode, setDarkMode }) {
-  const navigate = useNavigate();
-  const role = localStorage.getItem('role');
-
-  const handleLogout = () => {
-    localStorage.clear();
-    navigate('/login');
-  };
+function Sidebar({ isOpen, setIsOpen }) {
+  const location = useLocation();
 
   const menuItems = [
     { path: '/dashboard', label: 'Dashboard', icon: '🏠' },
-    { path: '/recommendations', label: 'My Roadmap', icon: '🎯' },
-    { path: '/saved-paths', label: 'Saved Paths', icon: '💾' },
-    { path: '/progress', label: 'Progress Tracker', icon: '📊' }
+    { path: '/explore', label: 'Explore Careers', icon: '🎯' },
+    { path: '/my-career-path', label: 'My Career Path', icon: '💾' },
+    { path: '/community', label: 'Community Forum', icon: '💬' },
+    { path: '/profile', label: 'Profile', icon: '👤' }
   ];
 
-  return (
-    <motion.div 
-      initial={{ x: -250 }}
-      animate={{ x: 0 }}
-      className="w-64 h-screen bg-white dark:bg-gray-800 shadow-lg fixed left-0 top-0 p-6 flex flex-col"
-    >
-      <h1 className="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-8">FutureFlow</h1>
-      
-      <nav className="space-y-2 flex-1">
-        {menuItems.map((item) => (
-          <Link
-            key={item.path}
-            to={item.path}
-            className="block px-4 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition"
-          >
-            <span className="mr-3">{item.icon}</span>
-            {item.label}
-          </Link>
-        ))}
-        
-        {role === 'admin' && (
-          <Link
-            to="/admin"
-            className="block px-4 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition"
-          >
-            <span className="mr-3">⚙️</span>
-            Admin Panel
-          </Link>
-        )}
-      </nav>
+  const role = localStorage.getItem('role');
 
-      <div className="space-y-3">
-        <button
-          onClick={() => setDarkMode(!darkMode)}
-          className="w-full px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 transition"
-        >
-          {darkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
-        </button>
-        <button
-          onClick={handleLogout}
-          className="w-full px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
-        >
-          Logout
-        </button>
+  return (
+    <>
+      {/* Mobile backdrop */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+            onClick={() => setIsOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Sidebar */}
+      <div
+        className={`fixed left-0 top-0 h-full w-64 bg-gray-900 text-white z-50 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex flex-col h-full">
+          {/* Header */}
+          <div className="flex items-center justify-between p-4 border-b border-gray-700">
+            <h2 className="text-xl font-bold">FutureFlow</h2>
+            <button
+              onClick={() => setIsOpen(false)}
+              className="p-1 rounded-md hover:bg-gray-700 lg:hidden"
+            >
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex-1 px-4 py-6">
+            <ul className="space-y-2">
+              {menuItems.map((item) => {
+                const isActive = location.pathname === item.path;
+                return (
+                  <li key={item.path}>
+                    <Link
+                      to={item.path}
+                      onClick={() => setIsOpen(false)}
+                      className={`flex items-center px-4 py-3 rounded-lg transition-all duration-300 ${
+                        isActive
+                          ? 'bg-blue-600 text-white'
+                          : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                      }`}
+                    >
+                      <span className="mr-3 text-lg">{item.icon}</span>
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+              
+              {role === 'admin' && (
+                <li>
+                  <Link
+                    to="/admin"
+                    onClick={() => setIsOpen(false)}
+                    className={`flex items-center px-4 py-3 rounded-lg transition-all duration-300 ${
+                      location.pathname === '/admin'
+                        ? 'bg-blue-600 text-white'
+                        : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                    }`}
+                  >
+                    <span className="mr-3 text-lg">⚙️</span>
+                    Admin Panel
+                  </Link>
+                </li>
+              )}
+            </ul>
+          </nav>
+        </div>
       </div>
-    </motion.div>
+    </>
   );
 }
 
